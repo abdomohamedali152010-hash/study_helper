@@ -11,12 +11,35 @@
   <input type="file" id="pic" accept="image/*">
   <br><br>
   <img id="preview" style="max-width:300px">
+  <br><br>
+  <button id="go">لخّص</button>
+  <p id="out" style="white-space:pre-wrap"></p>
   <script>
+    var API = "https://studyapi.abdomohamedali152010.workers.dev/";
+    var file = null;
     document.getElementById("pic").onchange = function (e) {
-      var file = e.target.files[0];
+      file = e.target.files[0];
       if (file) {
         document.getElementById("preview").src = URL.createObjectURL(file);
       }
+    };
+    document.getElementById("go").onclick = function () {
+      var out = document.getElementById("out");
+      if (!file) { out.textContent = "اختار صورة الأول."; return; }
+      out.textContent = "ثواني...";
+      var reader = new FileReader();
+      reader.onload = function () {
+        var base64 = reader.result.split(",")[1];
+        fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: base64, mime: file.type })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { out.textContent = d.text; })
+        .catch(function () { out.textContent = "حصل خطأ، جرب تاني."; });
+      };
+      reader.readAsDataURL(file);
     };
   </script>
 </body>
