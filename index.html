@@ -5,25 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Study Helper</title>
-
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{
- margin:0;padding:18px;background:#101827;color:white;
- min-height:100vh
-}
-.container{
- max-width:700px;margin:25px auto;padding:24px;
- background:#1e293b;border-radius:20px;
- border:1px solid #334155
-}
+body{margin:0;padding:18px;background:#101827;color:white;min-height:100vh}
+.container{max-width:700px;margin:25px auto;padding:24px;background:#1e293b;border-radius:20px;border:1px solid #334155}
 h1{text-align:center;color:#38bdf8}
 .subtitle{text-align:center;color:#cbd5e1;line-height:1.8}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
-button,.upload{
- border:0;border-radius:12px;padding:15px;
- font-size:16px;font-weight:bold;cursor:pointer
-}
+button,.upload{border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:bold;cursor:pointer}
 .camera{background:#0284c7;color:white}
 .upload{background:#334155;color:white;text-align:center}
 input[type=file]{display:none}
@@ -36,30 +25,34 @@ video{background:black;max-height:400px}
 .mainBtn{width:100%;background:#0ea5e9;color:white;margin-top:20px}
 button:disabled{opacity:.5;cursor:not-allowed}
 #status{text-align:center;color:#facc15;margin-top:18px;line-height:1.8}
-.result{
- display:none;margin-top:20px;padding:20px;
- background:#0f172a;border-radius:14px;line-height:2;
- overflow-wrap:anywhere
-}
-.result h2{color:#38bdf8}
+.result{display:none;margin-top:20px;padding:20px;background:#0f172a;border-radius:14px;line-height:2;overflow-wrap:anywhere}
+.result h2,.quiz h2{color:#38bdf8}
 #resultText{white-space:pre-wrap}
-#resultText:empty:after{content:" "}
+.quiz{display:none;margin-top:22px;padding:20px;background:#0f172a;border-radius:15px}
+.progress{color:#94a3b8;font-size:14px;margin-bottom:12px}
+.question{font-size:19px;font-weight:bold;line-height:1.8;margin:15px 0}
+.option{display:block;width:100%;text-align:right;background:#334155;color:white;margin:10px 0;border:2px solid transparent;line-height:1.6}
+.option.selected{border-color:#38bdf8;background:#164e63}
+.option.correct{background:#166534;border-color:#22c55e}
+.option.wrong{background:#7f1d1d;border-color:#ef4444}
+.feedback{display:none;padding:14px;border-radius:12px;margin-top:15px;line-height:1.8}
+.feedback.good{display:block;background:#14532d;color:#dcfce7}
+.feedback.bad{display:block;background:#7f1d1d;color:#fee2e2}
+.nextBtn{width:100%;background:#0284c7;color:white;margin-top:15px}
+.score{text-align:center;padding:20px;background:#1e3a5f;border-radius:14px;margin-bottom:20px}
+.scoreNumber{font-size:38px;font-weight:bold;color:#38bdf8}
+.reviewItem{padding:14px;margin:12px 0;background:#1e293b;border-radius:12px;line-height:1.8}
+.reviewCorrect{color:#4ade80}
+.reviewWrong{color:#f87171}
+.restartBtn{width:100%;background:#16a34a;color:white;margin-top:15px}
 .footer{text-align:center;color:#94a3b8;margin-top:25px;font-size:13px}
-@media(max-width:450px){
- .actions{grid-template-columns:1fr}
- .container{padding:17px}
-}
+@media(max-width:450px){.actions{grid-template-columns:1fr}.container{padding:17px}.result,.quiz{padding:15px}}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h1>📚 Study Helper</h1>
-<p class="subtitle">
-مساعدك الذكي في المذاكرة.
-صوّر صفحة من كتابك واحصل على ملخص وأسئلة عليها.
-</p>
+<p class="subtitle">مساعدك الذكي في المذاكرة. صوّر صفحة من كتابك واحصل على ملخص واختبار تفاعلي عليها.</p>
 
 <div class="actions">
 <button class="camera" onclick="openCamera()">📸 افتح الكاميرا</button>
@@ -76,15 +69,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <canvas id="canvas" hidden></canvas>
 <img id="preview" class="preview" alt="معاينة الصورة">
 
-<button id="summarizeBtn" class="mainBtn" disabled onclick="summarize()">
-✨ ابدأ تحليل الدرس
-</button>
-
+<button id="summarizeBtn" class="mainBtn" disabled onclick="summarize()">✨ ابدأ تحليل الدرس</button>
 <div id="status"></div>
 
 <div id="result" class="result">
-<h2>📖 نتيجة تحليل الدرس</h2>
+<h2>📖 ملخص الدرس</h2>
 <div id="resultText"></div>
+</div>
+
+<div id="quiz" class="quiz">
+<h2>📝 اختبر نفسك</h2>
+<div id="quizContent"></div>
 </div>
 
 <div class="footer">Study Helper © 2026</div>
@@ -96,6 +91,10 @@ const API_URL="https://studyapi.abdomohamedali152010.workers.dev/";
 let selectedImage=null;
 let selectedMime=null;
 let cameraStream=null;
+let questions=[];
+let currentQuestion=0;
+let answers=[];
+let answerChecked=false;
 
 const video=document.getElementById("video");
 const canvas=document.getElementById("canvas");
@@ -105,6 +104,8 @@ const btn=document.getElementById("summarizeBtn");
 const statusBox=document.getElementById("status");
 const result=document.getElementById("result");
 const resultText=document.getElementById("resultText");
+const quiz=document.getElementById("quiz");
+const quizContent=document.getElementById("quizContent");
 
 function setImage(blob,mime){
  selectedImage=blob;
@@ -114,6 +115,8 @@ function setImage(blob,mime){
  btn.disabled=false;
  result.style.display="none";
  resultText.textContent="";
+ quiz.style.display="none";
+ quizContent.textContent="";
  statusBox.textContent="الصورة جاهزة للتحليل ✅";
 }
 
@@ -179,14 +182,13 @@ function imageToBase64(file){
  });
 }
 
-// استقبال Gemini Streaming وعرض النص تدريجياً
 async function summarize(){
  if(!selectedImage)return;
 
  btn.disabled=true;
- result.style.display="block";
- resultText.textContent="";
- statusBox.textContent="جاري تجهيز الصورة والاتصال بالذكاء الاصطناعي...";
+ result.style.display="none";
+ quiz.style.display="none";
+ statusBox.textContent="جاري تحليل الدرس وإنشاء الاختبار... ✨";
 
  try{
   const base64=await imageToBase64(selectedImage);
@@ -194,87 +196,184 @@ async function summarize(){
   const response=await fetch(API_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    image:base64,
-    mime:selectedMime
-   })
+   body:JSON.stringify({image:base64,mime:selectedMime})
   });
 
-  if(!response.ok){
-   let message="حدث خطأ من السيرفر";
-   try{
-    const data=await response.json();
-    message=data.error||data.message||message;
-   }catch{}
-   throw new Error(message);
+  const data=await response.json();
+
+  if(!response.ok||!data.success){
+   throw new Error(data.error||"حدث خطأ أثناء التحليل");
   }
 
-  if(!response.body)throw new Error("البث المباشر غير متاح");
-
-  const reader=response.body.getReader();
-  const decoder=new TextDecoder();
-  let buffer="";
-  let received=false;
-  let streamEnded=false;
-
-  statusBox.textContent="جاري تحليل الدرس... ستظهر النتيجة هنا مباشرة ✨";
-
-  function parseEvent(event){
-   const lines=event.split(/\r?\n/);
-   const data=lines.filter(x=>x.startsWith("data:"))
-    .map(x=>x.slice(5).trim()).join("\n");
-
-   if(!data)return;
-   if(data==="[DONE]"){
-    streamEnded=true;
-    return;
-   }
-
-   const obj=JSON.parse(data);
-
-   if(obj.error)throw new Error(obj.error.message||"خطأ من Gemini");
-
-   const parts=obj.candidates?.[0]?.content?.parts||[];
-
-   for(const part of parts){
-    if(part.text){
-     resultText.textContent+=part.text;
-     received=true;
-    }
-   }
+  if(!data.summary||!Array.isArray(data.questions)||data.questions.length===0){
+   throw new Error("النتيجة غير مكتملة. حاول مرة أخرى.");
   }
 
-  while(true){
-   const {value,done}=await reader.read();
-   if(done)break;
+  resultText.textContent=data.summary;
+  result.style.display="block";
 
-   buffer+=decoder.decode(value,{stream:true});
-   const events=buffer.split(/\r?\n\r?\n/);
-   buffer=events.pop()||"";
+  questions=data.questions;
+  currentQuestion=0;
+  answers=new Array(questions.length).fill(null);
+  answerChecked=false;
 
-   for(const event of events){
-    parseEvent(event);
-   }
+  quiz.style.display="block";
+  renderQuestion();
 
-   if(received){
-    statusBox.textContent="النتيجة بتظهر تدريجياً... ✨";
-   }
-  }
-
-  buffer+=decoder.decode();
-  if(buffer.trim()){
-   parseEvent(buffer);
-  }
-
-  if(!received)throw new Error("لم تصل نتيجة من Gemini");
-
-  statusBox.textContent="تم تحليل الدرس بنجاح 🎉";
+  statusBox.textContent="تم تحليل الدرس وإنشاء الاختبار بنجاح 🎉";
+  quiz.scrollIntoView({behavior:"smooth",block:"start"});
 
  }catch(error){
   statusBox.textContent="حدث خطأ: "+error.message;
  }finally{
   btn.disabled=!selectedImage;
  }
+}
+
+function renderQuestion(){
+ answerChecked=false;
+ const q=questions[currentQuestion];
+ quizContent.textContent="";
+
+ const progress=document.createElement("div");
+ progress.className="progress";
+ progress.textContent="السؤال "+(currentQuestion+1)+" من "+questions.length;
+
+ const question=document.createElement("div");
+ question.className="question";
+ question.textContent=q.question;
+
+ quizContent.append(progress,question);
+
+ q.options.forEach((option,index)=>{
+  const optionBtn=document.createElement("button");
+  optionBtn.className="option";
+  optionBtn.textContent=["أ","ب","ج","د"][index]+") "+option;
+  optionBtn.onclick=()=>selectAnswer(index);
+  quizContent.appendChild(optionBtn);
+ });
+
+ const feedback=document.createElement("div");
+ feedback.id="feedback";
+ feedback.className="feedback";
+ quizContent.appendChild(feedback);
+
+ const nextBtn=document.createElement("button");
+ nextBtn.id="nextBtn";
+ nextBtn.className="nextBtn";
+ nextBtn.textContent=currentQuestion===questions.length-1
+  ?"إنهاء الاختبار وعرض النتيجة"
+  :"السؤال التالي ←";
+ nextBtn.disabled=true;
+ nextBtn.onclick=nextQuestion;
+ quizContent.appendChild(nextBtn);
+}
+
+function selectAnswer(index){
+ if(answerChecked)return;
+ answerChecked=true;
+ answers[currentQuestion]=index;
+
+ const q=questions[currentQuestion];
+ const optionButtons=quizContent.querySelectorAll(".option");
+
+ optionButtons.forEach((button,i)=>{
+  button.disabled=true;
+  if(i===q.correctAnswer)button.classList.add("correct");
+  if(i===index&&index!==q.correctAnswer)button.classList.add("wrong");
+ });
+
+ const feedback=document.getElementById("feedback");
+ const isCorrect=index===q.correctAnswer;
+ feedback.className="feedback "+(isCorrect?"good":"bad");
+ feedback.textContent=
+  (isCorrect?"✅ إجابة صحيحة! ":"❌ إجابة غير صحيحة. ")+
+  "الإجابة الصحيحة: "+q.options[q.correctAnswer]+
+  (q.explanation?" — "+q.explanation:"");
+
+ document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+ if(!answerChecked)return;
+ if(currentQuestion<questions.length-1){
+  currentQuestion++;
+  renderQuestion();
+  quiz.scrollIntoView({behavior:"smooth",block:"start"});
+ }else{
+  showResults();
+ }
+}
+
+function showResults(){
+ const score=answers.reduce((total,answer,index)=>{
+  return total+(answer===questions[index].correctAnswer?1:0);
+ },0);
+
+ const percentage=Math.round((score/questions.length)*100);
+ quizContent.textContent="";
+
+ const scoreBox=document.createElement("div");
+ scoreBox.className="score";
+
+ const heading=document.createElement("h2");
+ heading.textContent="🎉 انتهى الاختبار!";
+
+ const number=document.createElement("div");
+ number.className="scoreNumber";
+ number.textContent=score+" / "+questions.length;
+
+ const percent=document.createElement("p");
+ percent.textContent="نسبتك: "+percentage+"%";
+
+ const message=document.createElement("p");
+ if(percentage===100)message.textContent="ممتاز! كل إجاباتك صحيحة 🏆";
+ else if(percentage>=80)message.textContent="أداء رائع جدًا! استمر 💪";
+ else if(percentage>=50)message.textContent="أداء جيد، راجع الأخطاء وحاول تاني 👍";
+ else message.textContent="محتاج تراجع الدرس مرة كمان، وإنت تقدر ❤️";
+
+ scoreBox.append(heading,number,percent,message);
+ quizContent.appendChild(scoreBox);
+
+ const reviewHeading=document.createElement("h2");
+ reviewHeading.textContent="📋 مراجعة الإجابات";
+ quizContent.appendChild(reviewHeading);
+
+ questions.forEach((q,index)=>{
+  const item=document.createElement("div");
+  item.className="reviewItem";
+
+  const question=document.createElement("strong");
+  question.textContent=(index+1)+". "+q.question;
+
+  const wasCorrect=answers[index]===q.correctAnswer;
+  const yourAnswer=document.createElement("div");
+  yourAnswer.className=wasCorrect?"reviewCorrect":"reviewWrong";
+  yourAnswer.textContent="إجابتك: "+
+   (answers[index]===null?"لم تجب":q.options[answers[index]]);
+
+  const correctAnswer=document.createElement("div");
+  correctAnswer.className="reviewCorrect";
+  correctAnswer.textContent="الإجابة الصحيحة: "+q.options[q.correctAnswer];
+
+  const explanation=document.createElement("div");
+  explanation.textContent="التوضيح: "+(q.explanation||"لا يوجد توضيح إضافي.");
+
+  item.append(question,yourAnswer,correctAnswer,explanation);
+  quizContent.appendChild(item);
+ });
+
+ const restart=document.createElement("button");
+ restart.className="restartBtn";
+ restart.textContent="🔄 إعادة الاختبار";
+ restart.onclick=()=>{
+  currentQuestion=0;
+  answers=new Array(questions.length).fill(null);
+  renderQuestion();
+  quiz.scrollIntoView({behavior:"smooth",block:"start"});
+ };
+ quizContent.appendChild(restart);
+ quiz.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 window.addEventListener("pagehide",closeCamera);
