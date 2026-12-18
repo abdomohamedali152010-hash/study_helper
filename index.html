@@ -2,483 +2,282 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Helper - مساعدك الدراسي</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Helper</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #101827, #172b46);
-      color: white;
-    }
-
-    .container {
-      max-width: 650px;
-      margin: 35px auto;
-      padding: 25px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      box-shadow: 0 15px 40px #0005;
-    }
-
-    h1 {
-      text-align: center;
-      color: #38bdf8;
-      margin-bottom: 10px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #cbd5e1;
-      margin-bottom: 25px;
-      line-height: 1.8;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 20px 0;
-    }
-
-    button, .upload-label {
-      border: none;
-      border-radius: 12px;
-      padding: 15px 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      text-align: center;
-      transition: .2s;
-    }
-
-    button:hover, .upload-label:hover {
-      transform: translateY(-2px);
-      opacity: .9;
-    }
-
-    .camera-btn {
-      background: #0284c7;
-      color: white;
-    }
-
-    .upload-label {
-      display: block;
-      background: #334155;
-      color: white;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    #cameraArea {
-      display: none;
-      margin-top: 20px;
-    }
-
-    video {
-      width: 100%;
-      max-height: 400px;
-      border-radius: 14px;
-      background: black;
-    }
-
-    .capture-btn {
-      width: 100%;
-      margin-top: 12px;
-      background: #16a34a;
-      color: white;
-    }
-
-    .close-btn {
-      width: 100%;
-      margin-top: 8px;
-      background: #475569;
-      color: white;
-    }
-
-    #preview {
-      display: none;
-      width: 100%;
-      max-height: 400px;
-      object-fit: contain;
-      margin-top: 20px;
-      border-radius: 14px;
-      background: #0f172a;
-    }
-
-    .summarize-btn {
-      width: 100%;
-      margin-top: 20px;
-      background: #0ea5e9;
-      color: white;
-    }
-
-    .summarize-btn:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    #status {
-      text-align: center;
-      margin-top: 18px;
-      color: #facc15;
-      line-height: 1.8;
-    }
-
-    #result {
-      display: none;
-      margin-top: 25px;
-      padding: 20px;
-      background: #0f172a;
-      border-radius: 14px;
-      line-height: 2;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    #result h2 {
-      color: #38bdf8;
-      margin-top: 0;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 25px;
-      color: #94a3b8;
-      font-size: 13px;
-    }
-
-    @media(max-width: 450px) {
-      .container {
-        padding: 18px;
-        margin: 10px auto;
-      }
-
-      .actions {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+ margin:0;padding:18px;background:#101827;color:white;
+ min-height:100vh
+}
+.container{
+ max-width:700px;margin:25px auto;padding:24px;
+ background:#1e293b;border-radius:20px;
+ border:1px solid #334155
+}
+h1{text-align:center;color:#38bdf8}
+.subtitle{text-align:center;color:#cbd5e1;line-height:1.8}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+button,.upload{
+ border:0;border-radius:12px;padding:15px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.camera{background:#0284c7;color:white}
+.upload{background:#334155;color:white;text-align:center}
+input[type=file]{display:none}
+video,img{width:100%;border-radius:14px;margin-top:15px}
+video{background:black;max-height:400px}
+#cameraArea{display:none}
+.capture{width:100%;background:#16a34a;color:white;margin-top:12px}
+.close{width:100%;background:#475569;color:white;margin-top:8px}
+.preview{display:none;max-height:400px;object-fit:contain}
+.mainBtn{width:100%;background:#0ea5e9;color:white;margin-top:20px}
+button:disabled{opacity:.5;cursor:not-allowed}
+#status{text-align:center;color:#facc15;margin-top:18px;line-height:1.8}
+.result{
+ display:none;margin-top:20px;padding:20px;
+ background:#0f172a;border-radius:14px;line-height:2;
+ overflow-wrap:anywhere
+}
+.result h2{color:#38bdf8}
+#resultText{white-space:pre-wrap}
+#resultText:empty:after{content:" "}
+.footer{text-align:center;color:#94a3b8;margin-top:25px;font-size:13px}
+@media(max-width:450px){
+ .actions{grid-template-columns:1fr}
+ .container{padding:17px}
+}
+</style>
 </head>
 
 <body>
+<div class="container">
 
-  <main class="container">
+<h1>📚 Study Helper</h1>
+<p class="subtitle">
+مساعدك الذكي في المذاكرة.
+صوّر صفحة من كتابك واحصل على ملخص وأسئلة عليها.
+</p>
 
-    <h1>📚 Study Helper</h1>
+<div class="actions">
+<button class="camera" onclick="openCamera()">📸 افتح الكاميرا</button>
+<label class="upload" for="imageInput">📁 ارفع صورة</label>
+<input type="file" id="imageInput" accept="image/*">
+</div>
 
-    <p class="subtitle">
-      مساعدك الذكي في المذاكرة!
-      صوّر صفحة من كتابك أو ارفع صورة
-      واحصل على ملخص الدرس.
-    </p>
+<div id="cameraArea">
+<video id="video" autoplay playsinline></video>
+<button class="capture" onclick="takePhoto()">📷 التقط الصورة</button>
+<button class="close" onclick="closeCamera()">إغلاق الكاميرا</button>
+</div>
 
-    <div class="actions">
+<canvas id="canvas" hidden></canvas>
+<img id="preview" class="preview" alt="معاينة الصورة">
 
-      <button class="camera-btn" onclick="openCamera()">
-        📸 افتح الكاميرا
-      </button>
+<button id="summarizeBtn" class="mainBtn" disabled onclick="summarize()">
+✨ ابدأ تحليل الدرس
+</button>
 
-      <label class="upload-label" for="imageInput">
-        📁 ارفع صورة
-      </label>
+<div id="status"></div>
 
-      <input
-        type="file"
-        id="imageInput"
-        accept="image/*"
-      >
+<div id="result" class="result">
+<h2>📖 نتيجة تحليل الدرس</h2>
+<div id="resultText"></div>
+</div>
 
-    </div>
+<div class="footer">Study Helper © 2026</div>
+</div>
 
-    <section id="cameraArea">
+<script>
+const API_URL="https://studyapi.abdomohamedali152010.workers.dev/";
 
-      <video id="video" autoplay playsinline></video>
+let selectedImage=null;
+let selectedMime=null;
+let cameraStream=null;
 
-      <button class="capture-btn" onclick="takePhoto()">
-        📷 التقط الصورة
-      </button>
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const preview=document.getElementById("preview");
+const cameraArea=document.getElementById("cameraArea");
+const btn=document.getElementById("summarizeBtn");
+const statusBox=document.getElementById("status");
+const result=document.getElementById("result");
+const resultText=document.getElementById("resultText");
 
-      <button class="close-btn" onclick="closeCamera()">
-        إغلاق الكاميرا
-      </button>
+function setImage(blob,mime){
+ selectedImage=blob;
+ selectedMime=mime;
+ preview.src=URL.createObjectURL(blob);
+ preview.style.display="block";
+ btn.disabled=false;
+ result.style.display="none";
+ resultText.textContent="";
+ statusBox.textContent="الصورة جاهزة للتحليل ✅";
+}
 
-    </section>
+document.getElementById("imageInput").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  statusBox.textContent="اختر صورة صحيحة";
+  return;
+ }
+ closeCamera();
+ setImage(file,file.type);
+});
 
-    <canvas id="canvas" hidden></canvas>
+async function openCamera(){
+ try{
+  closeCamera();
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error("الكاميرا غير متاحة. افتح الموقع باستخدام HTTPS.");
+  }
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+  video.srcObject=cameraStream;
+  cameraArea.style.display="block";
+  preview.style.display="none";
+  statusBox.textContent="الكاميرا جاهزة 📸";
+ }catch(e){
+  statusBox.textContent="تعذر فتح الكاميرا: "+e.message;
+ }
+}
 
-    <img id="preview" alt="معاينة الصورة">
+function takePhoto(){
+ if(!cameraStream)return;
+ const w=video.videoWidth;
+ const h=video.videoHeight;
+ if(!w||!h)return;
+ canvas.width=w;
+ canvas.height=h;
+ canvas.getContext("2d").drawImage(video,0,0,w,h);
+ canvas.toBlob(blob=>{
+  if(blob)setImage(blob,"image/jpeg");
+  closeCamera();
+ },"image/jpeg",0.85);
+}
 
-    <button
-      id="summarizeBtn"
-      class="summarize-btn"
-      onclick="summarize()"
-      disabled
-    >
-      ✨ لخّص الدرس
-    </button>
+function closeCamera(){
+ if(cameraStream){
+  cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=null;
+ }
+ video.srcObject=null;
+ cameraArea.style.display="none";
+}
 
-    <div id="status"></div>
+function imageToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result.split(",")[1]);
+  reader.onerror=reject;
+  reader.readAsDataURL(file);
+ });
+}
 
-    <section id="result">
-      <h2>📖 نتيجة التحليل</h2>
-      <div id="resultText"></div>
-    </section>
+// استقبال Gemini Streaming وعرض النص تدريجياً
+async function summarize(){
+ if(!selectedImage)return;
 
-    <div class="footer">
-      Study Helper © 2026
-    </div>
+ btn.disabled=true;
+ result.style.display="block";
+ resultText.textContent="";
+ statusBox.textContent="جاري تجهيز الصورة والاتصال بالذكاء الاصطناعي...";
 
-  </main>
+ try{
+  const base64=await imageToBase64(selectedImage);
 
-  <script>
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    image:base64,
+    mime:selectedMime
+   })
+  });
 
-    const API_URL =
-      "https://studyapi.abdomohamedali152010.workers.dev/";
+  if(!response.ok){
+   let message="حدث خطأ من السيرفر";
+   try{
+    const data=await response.json();
+    message=data.error||data.message||message;
+   }catch{}
+   throw new Error(message);
+  }
 
-    let selectedImage = null;
-    let selectedMime = null;
-    let cameraStream = null;
+  if(!response.body)throw new Error("البث المباشر غير متاح");
 
-    const video = document.getElementById("video");
-    const canvas = document.getElementById("canvas");
-    const preview = document.getElementById("preview");
-    const cameraArea = document.getElementById("cameraArea");
-    const summarizeBtn = document.getElementById("summarizeBtn");
-    const statusBox = document.getElementById("status");
-    const resultBox = document.getElementById("result");
-    const resultText = document.getElementById("resultText");
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="";
+  let received=false;
+  let streamEnded=false;
 
-    // اختيار صورة من الجهاز
-    document.getElementById("imageInput")
-      .addEventListener("change", function(event) {
+  statusBox.textContent="جاري تحليل الدرس... ستظهر النتيجة هنا مباشرة ✨";
 
-        const file = event.target.files[0];
+  function parseEvent(event){
+   const lines=event.split(/\r?\n/);
+   const data=lines.filter(x=>x.startsWith("data:"))
+    .map(x=>x.slice(5).trim()).join("\n");
 
-        if (!file) return;
+   if(!data)return;
+   if(data==="[DONE]"){
+    streamEnded=true;
+    return;
+   }
 
-        if (!file.type.startsWith("image/")) {
-          statusBox.textContent = "من فضلك اختر صورة صحيحة.";
-          return;
-        }
+   const obj=JSON.parse(data);
 
-        closeCamera();
+   if(obj.error)throw new Error(obj.error.message||"خطأ من Gemini");
 
-        selectedImage = file;
-        selectedMime = file.type;
+   const parts=obj.candidates?.[0]?.content?.parts||[];
 
-        preview.src = URL.createObjectURL(file);
-        preview.style.display = "block";
-
-        summarizeBtn.disabled = false;
-        statusBox.textContent = "تم اختيار الصورة بنجاح ✅";
-        resultBox.style.display = "none";
-      });
-
-    // فتح الكاميرا مباشرة
-    async function openCamera() {
-
-      if (!navigator.mediaDevices ||
-          !navigator.mediaDevices.getUserMedia) {
-
-        statusBox.textContent =
-          "الكاميرا غير متاحة. تأكد أن الموقع يعمل على HTTPS وأن المتصفح يدعم الكاميرا.";
-
-        return;
-      }
-
-      try {
-
-        closeCamera();
-
-        cameraStream =
-          await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: "environment" }
-            },
-            audio: false
-          });
-
-        video.srcObject = cameraStream;
-        cameraArea.style.display = "block";
-
-        preview.style.display = "none";
-        statusBox.textContent = "الكاميرا جاهزة للتصوير 📸";
-
-      } catch (error) {
-
-        statusBox.textContent =
-          "لم نتمكن من فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح.";
-
-      }
+   for(const part of parts){
+    if(part.text){
+     resultText.textContent+=part.text;
+     received=true;
     }
+   }
+  }
 
-    // التقاط الصورة
-    function takePhoto() {
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)break;
 
-      if (!cameraStream) return;
+   buffer+=decoder.decode(value,{stream:true});
+   const events=buffer.split(/\r?\n\r?\n/);
+   buffer=events.pop()||"";
 
-      const width = video.videoWidth;
-      const height = video.videoHeight;
+   for(const event of events){
+    parseEvent(event);
+   }
 
-      if (!width || !height) {
-        statusBox.textContent = "انتظر حتى تجهز الكاميرا.";
-        return;
-      }
+   if(received){
+    statusBox.textContent="النتيجة بتظهر تدريجياً... ✨";
+   }
+  }
 
-      canvas.width = width;
-      canvas.height = height;
+  buffer+=decoder.decode();
+  if(buffer.trim()){
+   parseEvent(buffer);
+  }
 
-      const context = canvas.getContext("2d");
-      context.drawImage(video, 0, 0, width, height);
+  if(!received)throw new Error("لم تصل نتيجة من Gemini");
 
-      canvas.toBlob(function(blob) {
+  statusBox.textContent="تم تحليل الدرس بنجاح 🎉";
 
-        if (!blob) {
-          statusBox.textContent = "حدث خطأ أثناء التقاط الصورة.";
-          return;
-        }
+ }catch(error){
+  statusBox.textContent="حدث خطأ: "+error.message;
+ }finally{
+  btn.disabled=!selectedImage;
+ }
+}
 
-        selectedImage = blob;
-        selectedMime = "image/jpeg";
-
-        preview.src = URL.createObjectURL(blob);
-        preview.style.display = "block";
-
-        summarizeBtn.disabled = false;
-
-        statusBox.textContent = "تم التقاط الصورة بنجاح ✅";
-
-        resultBox.style.display = "none";
-
-        closeCamera();
-
-      }, "image/jpeg", 0.9);
-    }
-
-    // إغلاق الكاميرا
-    function closeCamera() {
-
-      if (cameraStream) {
-
-        cameraStream.getTracks().forEach(track => {
-          track.stop();
-        });
-
-        cameraStream = null;
-      }
-
-      video.srcObject = null;
-      cameraArea.style.display = "none";
-    }
-
-    // تحويل الصورة إلى Base64
-    function imageToBase64(file) {
-
-      return new Promise((resolve, reject) => {
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-          const base64 = reader.result.split(",")[1];
-          resolve(base64);
-        };
-
-        reader.onerror = reject;
-
-        reader.readAsDataURL(file);
-
-      });
-    }
-
-    // إرسال الصورة وتحليلها
-    async function summarize() {
-
-      if (!selectedImage) {
-        statusBox.textContent = "اختر صورة أو التقط صورة بالكاميرا أولاً.";
-        return;
-      }
-
-      try {
-
-        summarizeBtn.disabled = true;
-
-        statusBox.textContent =
-          "جاري تحليل الصورة... انتظر قليلاً ⏳";
-
-        resultBox.style.display = "none";
-
-        const base64 =
-          await imageToBase64(selectedImage);
-
-        const response = await fetch(API_URL, {
-
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json"
-          },
-
-          body: JSON.stringify({
-            image: base64,
-            mime: selectedMime
-          })
-
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || data.message || "حدث خطأ في السيرفر."
-          );
-        }
-
-        const output =
-          data.summary ||
-          data.result ||
-          data.answer ||
-          data.text ||
-          data.message ||
-          data;
-
-        resultText.textContent =
-          typeof output === "string"
-            ? output
-            : JSON.stringify(output, null, 2);
-
-        resultBox.style.display = "block";
-
-        statusBox.textContent =
-          "تم تحليل الصورة بنجاح 🎉";
-
-      } catch (error) {
-
-        statusBox.textContent =
-          "حدث خطأ: " + error.message;
-
-      } finally {
-
-        summarizeBtn.disabled = !selectedImage;
-
-      }
-    }
-
-    // إغلاق الكاميرا عند مغادرة الصفحة
-    window.addEventListener("pagehide", closeCamera);
-
-  </script>
-
+window.addEventListener("pagehide",closeCamera);
+</script>
 </body>
 </html>
